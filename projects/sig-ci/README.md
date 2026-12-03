@@ -15,6 +15,8 @@ Source repository: `https://github.com/dougbtv/sig-ci-agent-workspace`.
 The API-first MVP is in pull request
 [`dougbtv/sig-ci-agent-workspace#1`](https://github.com/dougbtv/sig-ci-agent-workspace/pull/1)
 at source revision `c803e1941b0a49325794dfbd0ac77ffbc9f6a10e`.
+The reader-credential follow-up is in the same PR at revision
+`0831b8f` (broker-only GitHub reader declaration and redacted scanner errors).
 
 ## Verified starting point
 
@@ -34,6 +36,13 @@ at source revision `c803e1941b0a49325794dfbd0ac77ffbc9f6a10e`.
   but stopped at `scan` with GitHub HTTP 403 before any agent turn or spend.
   This is the current blocker: obtain/confirm public API reachability for the
   deterministic collector without adding a token or write capability.
+- Draft version 4 compiles cleanly with a zero-draft-PR broker-only
+  `github-reader` declaration. Its preflight launch was correctly parked before
+  dispatch because that declared reader has no binding. Existing
+  `agentops-github-app` metadata is `managed`/opaque, not a minted token, so it
+  must not be bound directly. Pending action: an authorized maintainer must bind
+  a controller-minted installation reader after verifying its vllm-project
+  repository coverage and Issues/Pull requests/Checks read permissions.
 
 ## Repository-input decision
 
