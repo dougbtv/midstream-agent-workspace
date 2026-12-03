@@ -14,9 +14,7 @@ Tracking work:
 Source repository: `https://github.com/dougbtv/sig-ci-agent-workspace`.
 The API-first MVP is in pull request
 [`dougbtv/sig-ci-agent-workspace#1`](https://github.com/dougbtv/sig-ci-agent-workspace/pull/1)
-at source revision `c803e1941b0a49325794dfbd0ac77ffbc9f6a10e`.
-The reader-credential follow-up is in the same PR at revision
-`0831b8f` (broker-only GitHub reader declaration and redacted scanner errors).
+at source revision `378d53e`.
 
 ## Verified starting point
 
@@ -38,14 +36,19 @@ The reader-credential follow-up is in the same PR at revision
   deterministic collector without adding a token or write capability.
 - Draft version 6 compiles cleanly with a zero-draft-PR broker-only
   `agentops-github-app` declaration and explicit `AGENTOPS_GITHUB_APP` workflow
-  command environment. Its preflight launch was correctly parked before
-  dispatch because that declared environment binding is absent; it created no
-  run or spend. The deterministic scanner parses the managed bundle and mints a
-  short-lived, selected-repository installation token in memory; it never
-  captures or relays the bundle, PEM, JWT, or token to an agent. Pending action:
-  an authorized team maintainer must bind the existing record after confirming
-  the App's vllm-project installation coverage and Issues/Pull requests/Checks
-  read permissions.
+  command environment. The deterministic scanner parses the managed bundle and
+  mints a short-lived, selected-repository installation token in memory; it
+  never captures or relays the bundle, PEM, JWT, or token to an agent.
+- Binding `01a23d1e-8897-72e4-b174-172b5a5ef837` now maps the existing managed
+  secret to the draft's broker-only environment projection. The first bounded
+  Pirate proof (`vllm-project/vllm`, issues, `limit=1`, `$1`/`10m`) proved the
+  projection and GitHub App authentication path: it reached App-installation
+  discovery, then stopped safely because the App is not installed for
+  `vllm-project`. `scan` failed in 0.38 seconds, all downstream tasks blocked,
+  no task files were captured, and recorded model cost was `$0.00`.
+- Do not repeat with `limit=2` until the existing App is installed/authorized
+  for the selected `vllm-project` repository with Issues, Pull requests, and
+  Checks read permissions. No new secret is needed.
 
 ## Repository-input decision
 
