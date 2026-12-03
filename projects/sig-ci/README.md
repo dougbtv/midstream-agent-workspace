@@ -12,8 +12,9 @@ Tracking work:
 - **RHAI-137499** — related shared SIG CI agent workspace.
 
 Source repository: `https://github.com/dougbtv/sig-ci-agent-workspace`.
-The currently verified source revision is
-`6562cac7c8acb7ea95f028cacf6cff2fd3999322`.
+The API-first MVP is in pull request
+[`dougbtv/sig-ci-agent-workspace#1`](https://github.com/dougbtv/sig-ci-agent-workspace/pull/1)
+at source revision `c803e1941b0a49325794dfbd0ac77ffbc9f6a10e`.
 
 ## Verified starting point
 
@@ -27,6 +28,12 @@ The currently verified source revision is
   uses no model or secret, and makes no external write.
 - The first dispatched run correctly reported all declared repositories as
   absent because the run workspace contained only the injected pack files.
+- Draft version 3 compiles without diagnostics and has the intended
+  `scan -> triage[item] -> roundup -> validate` graph. Fixture tests passed.
+- First bounded Pirate proof (`vllm-project/vllm`, issues, limit 2) dispatched
+  but stopped at `scan` with GitHub HTTP 403 before any agent turn or spend.
+  This is the current blocker: obtain/confirm public API reachability for the
+  deterministic collector without adding a token or write capability.
 
 ## Repository-input decision
 
