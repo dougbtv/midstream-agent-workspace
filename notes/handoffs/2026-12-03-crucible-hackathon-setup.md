@@ -42,7 +42,13 @@ If workload access is needed on Pirate 2, request membership in the intended nam
 - The primary controller API endpoint is reachable at:
   `https://crucible-api.apps.int.spoke.prod.us-east-1.aws.paas.redhat.com/mcp`
 - Unauthenticated MCP requests return `401`, confirming the endpoint is live and requires bearer authentication.
-- Doug has confirmed desktop access to the controller UI and created a personal API key. The key is in the protected credential store; it must not be copied into source, shell history, `.env`, or ordinary configuration.
+- Doug has confirmed desktop access to the controller UI and created a personal API key. It is available only as the authorized host's `CONTROLLER_API_TOKEN` environment variable; it must not be copied into source, shell history, `.env`, ordinary configuration, logs, or tickets.
+
+### Supported CLI path
+
+- Upstream `crux` v0.9.4 is installed at `~/.local/bin/crux`; its controller URL is configured without a credential in `~/.config/crux/config.toml` (mode 0600).
+- Verified from the native host shell: `crux whoami` authenticates as `dosmith` with the `operator` role, and `crux playbooks` lists four available playbooks, including `triage`.
+- Use `crux` for direct controller workflows. It is the supported API-key path and needs no MCP wiring for shell-driven work.
 
 ## Current blocker: native agent MCP wiring
 
@@ -50,7 +56,7 @@ The current agent runtime can configure a remote HTTP MCP server with static hea
 
 The standard `mcp-remote` stdio-to-HTTP bridge does not remove that blocker: it still needs the bearer token injected as an environment variable. The runtime's secret-aware MCP environment support currently applies only to its optional ACP/external-harness route, not to the native agent tool surface.
 
-## Recommended next action
+## MCP follow-up (only if tool-mediated MCP access is required)
 
 Implement or obtain a supported **secret-aware remote-MCP bridge** for the native agent runtime:
 
@@ -59,10 +65,10 @@ Implement or obtain a supported **secret-aware remote-MCP bridge** for the nativ
 3. Register the remote Crucible MCP tools on the native agent tool surface.
 4. Verify with a read-only tool-list or health call before any controller mutation.
 
-This is a small integration gap, not a Crucible or cluster-access problem. Prefer an upstream/runtime-supported feature or plugin over a bespoke proxy. If custom glue is necessary, keep it small, trusted, and free of secret-bearing configuration.
+This is an MCP integration gap, not a Crucible or cluster-access problem. Prefer an upstream/runtime-supported feature or plugin over a bespoke proxy. If custom glue is necessary, keep it small, trusted, and free of secret-bearing configuration. It is not a blocker for `crux` CLI workflows.
 
 ## Do not do
 
 - Do not commit or paste the API key anywhere.
-- Do not place the key in `.bashrc`, `.env`, static MCP headers, issue comments, or logs.
+- Do not place the key in static MCP headers, issue comments, or logs.
 - Do not record agent-runtime implementation details in Jira; describe it generically as **MCP setup** if a ticket update is needed.
