@@ -142,11 +142,136 @@ scan -> triage[item] -> roundup -> validate
 - The model owns judgment over a frozen, bounded dossier.
 - Deterministic commands own fan-out selection, aggregation, validation, and
   the final report shape.
-- No task posts, comments, labels, closes, merges, pushes, or requests a secret.
-- Do not bind `GH_TOKEN` during this phase. The unauthenticated public API's
-  rate limit is acceptable because `limit` and per-item calls are bounded.
+- No task posts, comments, labels, closes, merges, or pushes.
+- The first anonymous Pirate launch proved that target-side GitHub access needs
+  authentication: `scan` received HTTP 403 before agent work or spend.
+- Give the collector only a short-lived GitHub App installation token mediated
+  by Crucible's `crucible-git` sidecar. The token must not enter the command or
+  agent process as a real value.
+- Bound GitHub writes to zero and scope reads to the selected allowlisted
+  repository. The scanner still issues only `GET` requests.
 - Do not add controller credentials, OAuth material, or cluster tokens to the
   pack, report, test fixtures, Jira, or logs.
+
+## GitHub reader credential phase
+
+### Decision
+
+Prefer a **controller-minted installation token behind `crucible-git`** over
+binding the `agentops-github-app` private-key bundle directly to the run.
+
+The shared AgentOps App is reported to have `Actions: write`, but no repository
+write permission. That does not by itself prove it is suitable for this
+collector: the installation must include the three `vllm-project` repositories
+and the App must have read permission for Issues, Pull requests, and Checks.
+More importantly, the private key is a durable minting credential. It must stay
+in controller custody rather than being projected into a workflow command.
+
+If the existing Crucible `agentops-github-app` record is an opaque app bundle or
+PEM, do **not** bind it to `AGENTOPS_GITHUB_APP` in this playbook. Ask a Crucible
+administrator to expose the same installation through a minted secret such as
+`mint://github-app/vllm-project`, or provide another controller-minted reader
+whose installation covers the allowlist.
+
+### Required access
+
+The installation must cover:
+
+- `vllm-project/vllm`
+- `vllm-project/ci-infra`
+- `vllm-project/vllm-omni`
+
+Required repository permissions are:
+
+- Metadata: read (implicit for GitHub Apps)
+- Issues: read
+- Pull requests: read
+- Checks: read
+
+The collector does not need Contents, Actions, Administration, or any write
+permission. An App with broader permission may be used only when `crucible-git`
+holds the token and enforces the pack's zero-write boundary.
+
+### Manifest shape
+
+Add one broker-only file projection for the minted token:
+
+```toml
+[[secret]]
+name = "github-reader"
+kind = "opaque"
+path = "/var/run/crucible-git/token"
+
+[[capabilities.secret]]
+name = "/var/run/crucible-git/token"
+context = "broker"
+system = "github.com"
+scope = "read only the selected params.repo through crucible-git; no writes and no token exposure"
+
+[outputs.draft-pr]
+count = 0
+target = { open = { scope = "vllm-project/*", param = "repo" } }
+```
+
+`count = 0` gives `crucible-git` a repository scope for authenticated reads
+while admitting no draft-PR write. Do not add an agent-visible secret, raw
+private key, PAT, or direct `AGENTOPS_GITHUB_APP` environment variable.
+
+The administrator/maintainer binding should map the actual secret ID to the
+declared name and exact file projection:
+
+```sh
+crux secret-bind <secret-id> \
+  --playbook sig-ci-upstream-triage \
+  --declared-name github-reader \
+  --file /var/run/crucible-git/token
+```
+
+Before relying on this path, confirm that Pirate's dispatch profile enables
+`[git]`/`crucible-git`. If it does not, prefer enabling that platform feature.
+The fallback is a short-lived, read-only installation token projected only to
+the deterministic command, with a run ceiling below its lifetime and an
+explicit capability disclosure. Never fall back to projecting the App private
+key or bundle.
+
+### Scanner change
+
+Teach `triage_scan.py` to use `GH_TOKEN` or `GITHUB_TOKEN` when the runtime
+provides one. Under `crucible-git` this value is a placeholder; the sidecar
+substitutes the actual token and the scanner never sees it.
+
+- Add `Authorization: Bearer <runtime value>` only when present.
+- Add the current GitHub API version header.
+- Keep the API base fixed to `https://api.github.com`.
+- Never print request headers, token values, or full exception objects that may
+  contain them.
+- On HTTP failure, report only status, GitHub message, request ID, rate-limit
+  resource/remaining/reset, and endpoint path.
+- Add fixture/unit coverage for anonymous and authenticated headers, redaction,
+  401/403 handling, and unchanged GET-only behavior.
+
+### Binding and proof sequence
+
+1. Capture the existing failed run's safe 403 metadata so the reason is not
+   guessed from the status code alone.
+2. Confirm secret **metadata only**: owner, mode (`minted` versus opaque),
+   installation owner/repositories, permissions, and visibility. Never inspect
+   or copy its value.
+3. Confirm Pirate has `crucible-git` support.
+4. Save the manifest/scanner change as the next draft version.
+5. Preview before binding: compilation should pass but launch should identify
+   the missing `github-reader` binding.
+6. Have an authorized maintainer bind the minted secret to the draft.
+7. Preview again and inspect the exposure: broker-only GitHub read scope, zero
+   draft-PR writes, no agent-visible credential.
+8. Launch one issue first, then repeat with `limit=2` after the scan succeeds.
+9. Retrieve graph, run files, cost, and report. Verify no output/write event and
+   no credential text appears in logs or captured files.
+
+If the App is not installed on all three repositories or lacks one of the read
+permissions, stop and request a dedicated reader installation. Do not broaden
+the repository allowlist or switch to a long-lived user PAT to get past the
+gate.
 
 ## Implementation shape in `sig-ci-agent-workspace`
 
@@ -203,7 +328,9 @@ clear partial-result story if one item fails.
 - The report contains at least two evidence-backed item assessments.
 - Every recommendation traces to captured source evidence.
 - Re-running the deterministic stages over the same fixtures is byte-stable.
-- The run uses no secret and performs no external write.
+- The run uses one broker-only, short-lived GitHub reader credential; no real
+  credential reaches a command or agent, and the run performs no external
+  write.
 - Source, tests, draft evidence, and the result are linked from RHAI-137505.
 - The draft remains a draft until repeated useful runs justify registration or
   sharing.
@@ -212,6 +339,5 @@ clear partial-result story if one item fails.
 
 - Code-grounded checkout at an immutable SHA.
 - Cross-repository correlation between vLLM, ci-infra, and vLLM-Omni.
-- Authenticated GitHub API access for higher limits.
 - Standing launches, schedules, webhooks, or automatic posting.
 - Draft publication/registration and shared ownership policy.
