@@ -36,13 +36,16 @@ The reader-credential follow-up is in the same PR at revision
   but stopped at `scan` with GitHub HTTP 403 before any agent turn or spend.
   This is the current blocker: obtain/confirm public API reachability for the
   deterministic collector without adding a token or write capability.
-- Draft version 4 compiles cleanly with a zero-draft-PR broker-only
-  `github-reader` declaration. Its preflight launch was correctly parked before
-  dispatch because that declared reader has no binding. Existing
-  `agentops-github-app` metadata is `managed`/opaque, not a minted token, so it
-  must not be bound directly. Pending action: an authorized maintainer must bind
-  a controller-minted installation reader after verifying its vllm-project
-  repository coverage and Issues/Pull requests/Checks read permissions.
+- Draft version 6 compiles cleanly with a zero-draft-PR broker-only
+  `agentops-github-app` declaration and explicit `AGENTOPS_GITHUB_APP` workflow
+  command environment. Its preflight launch was correctly parked before
+  dispatch because that declared environment binding is absent; it created no
+  run or spend. The deterministic scanner parses the managed bundle and mints a
+  short-lived, selected-repository installation token in memory; it never
+  captures or relays the bundle, PEM, JWT, or token to an agent. Pending action:
+  an authorized team maintainer must bind the existing record after confirming
+  the App's vllm-project installation coverage and Issues/Pull requests/Checks
+  read permissions.
 
 ## Repository-input decision
 
@@ -163,6 +166,17 @@ scan -> triage[item] -> roundup -> validate
   pack, report, test fixtures, Jira, or logs.
 
 ## GitHub reader credential phase
+
+> **Hackathon amendment (2026-12-03):** the controller-minted `crucible-git`
+> design below remains the stronger production design. For this draft, the
+> approved shortcut is the existing managed `agentops-github-app` bundle
+> projected as broker-only `AGENTOPS_GITHUB_APP` only to workflow command tasks.
+> The scanner signs a short-lived JWT, discovers the selected owner's
+> installation, and mints one in-memory token narrowed to the selected
+> repository and Issues/Pull requests/Checks read. The only POST is that GitHub
+> auth exchange; every repository-data request remains GET-only and no
+> repository mutation is admitted. This amendment supersedes the older
+> direct-PEM prohibition below.
 
 ### Decision
 
