@@ -28,7 +28,7 @@ Read these first:
 - The installed OpenClaw release still accepts only primitive MCP header values, so a `SecretRef` cannot be placed directly in `mcp.servers.*.headers`.
 - A native requester-scoped resolver plugin was implemented at `/home/dev/.openclaw/workspace/plugins/crucible-mcp-connection`. It exposes the static `crucible` Streamable HTTP server and accepts only the protected store reference `{ source: "store", provider: "default", id: "CRUCIBLE_API_KEY" }`.
 - The plugin is linked, configured, and enabled. It has focused passing tests and clean plugin diagnostics. The unauthenticated controller endpoint currently returns `401`, proving reachability.
-- Gateway restart is still required before the running native runtime loads the plugin. After the owner restarts it, run a read-only native agent tool discovery/call to complete live proof. Do not attempt a restart from this handoff.
+- The Gateway was restarted successfully and loaded the plugin (2026-12-03). MCP runtime caches were then disposed. A fresh trusted requester turn is still needed for the final read-only native tool discovery/call; the active pre-restart turn cannot acquire a new MCP tool catalog mid-turn. Do not expose the secret or perform mutating Crucible calls.
 
 ## Preferred path
 
