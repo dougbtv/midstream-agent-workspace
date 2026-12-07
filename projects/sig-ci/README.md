@@ -11,6 +11,10 @@ Tracking work:
 - **RHAI-137505** — hackathon playbook; assigned to Doug and In Progress.
 - **RHAI-137499** — related shared SIG CI agent workspace.
 
+Upstream collaboration strategy, modular-ranking design, and the tracking
+picture live in [upstream-collaboration.md](./upstream-collaboration.md).
+This README keeps the playbook implementation detail.
+
 Source repository: `https://github.com/dougbtv/sig-ci-agent-workspace`.
 The API-first MVP is in pull request
 [`dougbtv/sig-ci-agent-workspace#1`](https://github.com/dougbtv/sig-ci-agent-workspace/pull/1)
