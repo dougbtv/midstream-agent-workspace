@@ -58,22 +58,28 @@ Luu)* — Critical, In Progress, whardy.
 | Key | Summary | Status | Assignee |
 |-----|---------|--------|----------|
 | [RHAI-148058](https://redhat.atlassian.net/browse/RHAI-148058) | Spike on upstream agentic infra | In Progress | whardy |
-| [RHAI-137505](https://redhat.atlassian.net/browse/RHAI-137505) | Hackathon: Crucible playbook for upstream issue/PR triage | In Progress | dosmith |
+| [RHAI-137505](https://redhat.atlassian.net/browse/RHAI-137505) | Hackathon: Crucible playbook for upstream issue/PR triage | Closed 2026-12-07 | dosmith |
 | [RHAI-137499](https://redhat.atlassian.net/browse/RHAI-137499) | Shared Crucible workspace for upstream CI agentic ops | In Progress | dosmith |
+| [RHAI-149691](https://redhat.atlassian.net/browse/RHAI-149691) | Modular triage ranking v1 — rank-by-maintainer | Open (Major) | dosmith |
+| [RHAI-149692](https://redhat.atlassian.net/browse/RHAI-149692) | Upstream CI SIG proposal (Slack post or GitHub RFC) | Open | dosmith |
+| [RHAI-149693](https://redhat.atlassian.net/browse/RHAI-149693) | Publish triage report outputs at a shareable URL | Open | dosmith |
 
 Related: [RHAI-137492](https://redhat.atlassian.net/browse/RHAI-137492)
 (unblock GitHub App secret binding — the durable credential path) is New and
 unassigned.
 
-### Known tracking gaps
+### Tracking gaps (filled 2026-12-07)
 
-Nothing currently represents:
+All three former gaps now have stories under the epic:
 
-1. The **modular triage ranking** design (below) — needs a bounded story.
-2. The **upstream proposal itself** (Slack post or GitHub RFC) — the epic
-   describes it but no child owns the deliverable or a due date.
-3. **Publishing triage outputs** somewhere visible — short-term substitute
-   for Crucible's lack of public run visibility.
+1. **Modular triage ranking** — [RHAI-149691](https://redhat.atlassian.net/browse/RHAI-149691)
+   (Major); agent handoff at
+   `notes/handoffs/2026-12-07-modular-triage-ranking.md`.
+2. **Upstream proposal deliverable** —
+   [RHAI-149692](https://redhat.atlassian.net/browse/RHAI-149692); target
+   posted by 2026-12-11.
+3. **Publishing triage outputs** —
+   [RHAI-149693](https://redhat.atlassian.net/browse/RHAI-149693).
 
 ## Verified starting point
 
@@ -133,9 +139,9 @@ community reports.
   `vllm-project` (RHAI-137492) is the durable reader path.
 - **Proposal format:** Slack thread vs GitHub RFC — decide before or at the
   meeting; the RFC is more durable and reviewable, Slack is faster.
-- **RHAI-137505 disposition:** the hackathon (Dec 3) is past; the story
-  should either close with its verified milestone or be re-scoped as the
-  playbook-tuning vehicle under RHAI-148032.
+- **RHAI-137505 disposition (resolved):** closed 2026-12-07 on its verified
+  milestone (`useful-duck` end-to-end run); the playbook-tuning work moved
+  to [RHAI-149691](https://redhat.atlassian.net/browse/RHAI-149691).
 - **Recurring schedule:** deferred; standing launches are explicitly out of
   scope until repeated useful runs justify them.
 
