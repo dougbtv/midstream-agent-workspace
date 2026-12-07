@@ -77,7 +77,9 @@ All three former gaps now have stories under the epic:
    `notes/handoffs/2026-12-07-modular-triage-ranking.md`.
 2. **Upstream proposal deliverable** —
    [RHAI-149692](https://redhat.atlassian.net/browse/RHAI-149692); target
-   posted by 2026-12-11.
+   posted by 2026-12-11. A short RFC draft exists at
+   [`upstream-rfc-draft.md`](./upstream-rfc-draft.md) (2026-12-07, pending
+   Doug's review; durable home TBD).
 3. **Publishing triage outputs** —
    [RHAI-149693](https://redhat.atlassian.net/browse/RHAI-149693).
 
@@ -91,9 +93,12 @@ All three former gaps now have stories under the epic:
   (`github-public-reader-pat`, broker-only env projection). It will expire;
   the durable path is the GitHub App install/bind (RHAI-137492) — the App is
   not yet installed for `vllm-project`.
-- MVP lives in
-  [`dougbtv/sig-ci-agent-workspace#1`](https://github.com/dougbtv/sig-ci-agent-workspace/pull/1)
-  and is not merged yet.
+- MVP PR #1 is **merged** (merge commit `edac609b`, 2026-12-07): the
+  ranking stage and `rank-by-maintainer` v1 are on `main`, 18 fixture tests
+  green, controller draft v12 compiles clean. A bounded live run
+  (`limit=2`, `rank-by-maintainer=1.0`) was in flight the evening of
+  2026-12-07 (scan collected `vllm-project/vllm#49261` and `#72538`);
+  verification lands on RHAI-149691.
 
 ## Modular triage ranking (the design idea to pitch)
 
@@ -137,8 +142,10 @@ community reports.
   is an upstream Crucible feature ask, not ours to solve for the meeting.
 - **Durable credentials:** the PAT expires; GitHub App install/bind for
   `vllm-project` (RHAI-137492) is the durable reader path.
-- **Proposal format:** Slack thread vs GitHub RFC — decide before or at the
-  meeting; the RFC is more durable and reviewable, Slack is faster.
+- **Proposal format:** a short RFC draft exists at
+  [`upstream-rfc-draft.md`](./upstream-rfc-draft.md). Remaining decisions:
+  the durable home (this workspace vs a repo under `vllm-project`) and the
+  posting venue (GitHub RFC vs CI SIG Slack).
 - **RHAI-137505 disposition (resolved):** closed 2026-12-07 on its verified
   milestone (`useful-duck` end-to-end run); the playbook-tuning work moved
   to [RHAI-149691](https://redhat.atlassian.net/browse/RHAI-149691).
@@ -147,13 +154,15 @@ community reports.
 
 ## Near-term plan (have a thing by the meeting)
 
-1. Merge `sig-ci-agent-workspace` PR #1 (the PAT-reader MVP that produced
-   `useful-duck`).
-2. Implement `rank-by-maintainer` as the first ranking module — deterministic
-   command stage over the frozen dossier, fixture-tested, weights recorded in
-   the report.
+1. ~~Merge `sig-ci-agent-workspace` PR #1~~ — done 2026-12-07 (merge commit
+   `edac609b`).
+2. ~~Implement `rank-by-maintainer`~~ — done 2026-12-07 (deterministic rank
+   stage between roundup and validate; `ranking` launch parameter;
+   RANKING.json + REPORT.md records; 18 fixture tests; controller draft
+   v12).
 3. Live launch with `limit >= 2` on `vllm-project/vllm` producing a ranked,
-   evidence-cited report.
+   evidence-cited report — in flight 2026-12-07 evening; verification lands
+   on RHAI-149691.
 4. Publish/link the report somewhere visible for the meeting.
 5. Short pitch at the SIG: what we built (repo + playbook), the modular
    ranking concept, the collaboration ask (GitHub App install or equivalent
