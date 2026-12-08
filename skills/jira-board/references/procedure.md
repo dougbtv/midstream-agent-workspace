@@ -163,12 +163,12 @@ Comment body with **bold**, a [link](https://example.com), and a list:
 - item two
 EOF
 
-python3 ~/.openclaw/workspace/skills/atlassian-jira/scripts/md_to_adf.py \
+python3 ~/.openclaw/workspace/skills/atlassian-jira/scripts/md2adf.py \
   /tmp/jira-comment.md > /tmp/jira-comment.adf.json
 acli jira workitem comment create --key INFERENG-XXXX --body-file /tmp/jira-comment.adf.json
 ```
 
-- The converter is **vendored in the team skill** (`scripts/md_to_adf.py`),
+- The converter is **vendored in the team skill** (`scripts/md2adf.py`),
   stdlib-only Python 3 — no pip install, no network; it validates its output
   and exits non-zero on invalid ADF.
 - Handles headings, bold/italic, links, inline code, bullet/ordered/task
@@ -184,7 +184,7 @@ acli jira workitem comment create --key INFERENG-XXXX --body-file /tmp/jira-comm
 Build a creation JSON file with summary, project, type, assignee, ADF
 description, and the board fields in `additionalAttributes`. Author the
 description as **Markdown** and convert it first
-(vendored converter: `python3 ~/.openclaw/workspace/skills/atlassian-jira/scripts/md_to_adf.py /tmp/jira-desc.md > /tmp/jira-desc.adf.json`), then embed
+(vendored converter: `python3 ~/.openclaw/workspace/skills/atlassian-jira/scripts/md2adf.py /tmp/jira-desc.md > /tmp/jira-desc.adf.json`), then embed
 the converted object as `description` — build the payload with python
 (`json.load` the ADF file, set it as the `description` key, `json.dump` the
 payload). The shape below shows where it goes; do not hand-write the ADF:
@@ -258,7 +258,7 @@ cat > /tmp/jira-comment.md << 'EOF'
 Comment body.
 EOF
 
-python3 ~/.openclaw/workspace/skills/atlassian-jira/scripts/md_to_adf.py \
+python3 ~/.openclaw/workspace/skills/atlassian-jira/scripts/md2adf.py \
   /tmp/jira-comment.md > /tmp/jira-comment.adf.json
 acli jira workitem comment create --key INFERENG-XXXX --body-file /tmp/jira-comment.adf.json
 ```
@@ -450,7 +450,7 @@ acli jira workitem transition --key INFERENG-XXXX --status "Backlog" --yes
 ## Gotchas
 
 - **ADF comes from conversion, not hand-authoring:** author Markdown and
-  convert with the team skill's vendored `scripts/md_to_adf.py` (see the
+  convert with the team skill's vendored `scripts/md2adf.py` (see the
   `atlassian-jira` Formatting policy; its `adf-format.md` is the fallback
   catalog for converter-unsupported constructs).
 - **`acli jira workitem view` hides custom fields:** component/team/priority
