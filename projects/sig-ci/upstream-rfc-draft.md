@@ -4,9 +4,11 @@
   [sig-ci-agent-workspace#3](https://github.com/dougbtv/sig-ci-agent-workspace/pull/3)
 - **Audience:** vLLM CI SIG
 - **Repo:** <https://github.com/dougbtv/sig-ci-agent-workspace>
-- **Note:** the canonical copy now lives in the repository at
-  `docs/proposals/agentic-ci-collaboration.md`; this file is the workspace
-  mirror.
+- **Note:** the canonical, evolving copy lives in the repository at
+  `docs/proposals/agentic-ci-collaboration.md` (revisions land on
+  [PR #3](https://github.com/dougbtv/sig-ci-agent-workspace/pull/3)); this
+  file is a snapshot of the 2026-12-07 workspace draft and is not kept in
+  sync.
 
 ## Summary
 
