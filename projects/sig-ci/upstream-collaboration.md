@@ -77,9 +77,10 @@ All three former gaps now have stories under the epic:
    `notes/handoffs/2026-12-07-modular-triage-ranking.md`.
 2. **Upstream proposal deliverable** —
    [RHAI-149692](https://redhat.atlassian.net/browse/RHAI-149692); target
-   posted by 2026-12-11. A short RFC draft exists at
-   [`upstream-rfc-draft.md`](./upstream-rfc-draft.md) (2026-12-07, pending
-   Doug's review; durable home TBD).
+   posted by 2026-12-11. The proposal is open for review as
+   [PR #3](https://github.com/dougbtv/sig-ci-agent-workspace/pull/3),
+   adding `docs/proposals/agentic-ci-collaboration.md` to the workspace
+   repository.
 3. **Publishing triage outputs** —
    [RHAI-149693](https://redhat.atlassian.net/browse/RHAI-149693).
 
@@ -142,10 +143,14 @@ community reports.
   is an upstream Crucible feature ask, not ours to solve for the meeting.
 - **Durable credentials:** the PAT expires; GitHub App install/bind for
   `vllm-project` (RHAI-137492) is the durable reader path.
-- **Proposal format:** a short RFC draft exists at
-  [`upstream-rfc-draft.md`](./upstream-rfc-draft.md). Remaining decisions:
-  the durable home (this workspace vs a repo under `vllm-project`) and the
-  posting venue (GitHub RFC vs CI SIG Slack).
+- **Proposal format:** resolved to a GitHub-RFC pattern — the proposal is
+  [PR #3](https://github.com/dougbtv/sig-ci-agent-workspace/pull/3),
+  adding a lightweight `docs/proposals/` process (inspired by the
+  k8snetworkplumbingwg/whereabouts `doc/proposals` convention) to the
+  workspace repository. Whether the long-term home is that repo or one
+  under `vllm-project` stays an explicit ask inside the proposal; the
+  workspace draft at [`upstream-rfc-draft.md`](./upstream-rfc-draft.md) is
+  now a mirror pointing at the PR.
 - **RHAI-137505 disposition (resolved):** closed 2026-12-07 on its verified
   milestone (`useful-duck` end-to-end run); the playbook-tuning work moved
   to [RHAI-149691](https://redhat.atlassian.net/browse/RHAI-149691).

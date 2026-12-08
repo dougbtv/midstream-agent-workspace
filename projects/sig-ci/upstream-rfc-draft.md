@@ -1,8 +1,12 @@
 # RFC: Collaborative agentic workflows for vLLM CI
 
-- **Status:** draft (2026-12-07) — home TBD
+- **Status:** draft — under review at
+  [sig-ci-agent-workspace#3](https://github.com/dougbtv/sig-ci-agent-workspace/pull/3)
 - **Audience:** vLLM CI SIG
 - **Repo:** <https://github.com/dougbtv/sig-ci-agent-workspace>
+- **Note:** the canonical copy now lives in the repository at
+  `docs/proposals/agentic-ci-collaboration.md`; this file is the workspace
+  mirror.
 
 ## Summary
 
