@@ -35,6 +35,21 @@ facts and decisions on top of that procedure.
 | Removals: Mamba1, DBRX, TeleChat2/3, TeleFLM, OpenPangu-VL, `lm-format-enforcer` backend, TorchAO (deprecated) | Check for interactions with midstream carries; expect modify/delete conflicts in those areas. |
 | PyNvVideoCodec ≥ 2.2.4 (CVE fixes) | We already remove it; carry should hold trivially. |
 
+## Current state (2026-12-08)
+
+- **nm-vllm-ent `sync-v0.35.0`** pushed, head `a3ce0bc4ff`: merge `52589788a5`
+  (v0.34 line + upstream v0.35.0) + CPATH fix `57d1065d2` cherry-picked from
+  the Ergo branch. 16 conflicts resolved (14× `.github/` removed, 2× upstream
+  deletions: qwen2.py, check_torch_cuda.py).
+- **nm-cicd `sync-v0.35.0`** pushed at `c22deb8f`: cut from
+  `origin/sync-v0.34.0`, `flashinfer-jit-cache` pin aligned to 0.7.6.post1.
+- **Build V1**: run `48077574827`, dispatched 14:06 UTC (CUDA, python 3.12,
+  wheel `k8s-a100-ubi98-130-build`, image `k8s-a100-dind`). Monitor
+  automation `v035-sync-build-monitor` (every 15m) reports terminal state.
+- Decisions recorded on RHAI-150293: Python 3.12 + CUDA 13.0 (Ergo-validated
+  combo); torchaudio/torchvision held at 2.11.0/0.29.0 (cu130 index
+  availability); Ergo backport tracked separately in RHAI-150300.
+
 ## Plan (mirrors RHAI-150293)
 
 1. Branch `sync-v0.35.0` in nm-vllm-ent from `origin/sync-v0.34.0` (`5ab4b41c89`).
