@@ -44,8 +44,17 @@ facts and decisions on top of that procedure.
 - **nm-cicd `sync-v0.35.0`** pushed at `c22deb8f`: cut from
   `origin/sync-v0.34.0`, `flashinfer-jit-cache` pin aligned to 0.7.6.post1.
 - **Build V1**: run `48077574827`, dispatched 14:06 UTC (CUDA, python 3.12,
-  wheel `k8s-a100-ubi98-130-build`, image `k8s-a100-dind`). Monitor
-  automation `v035-sync-build-monitor` (every 15m) reports terminal state.
+  wheel `k8s-a100-ubi98-130-build`, image `k8s-a100-dind`) — **failed in 56s**:
+  the cuda.txt carry fix was edited but never staged before the merge commit,
+  so the branch shipped `torchaudio==2.11.1` (not on the cu130 index).
+- **Fix + protection event**: fixup `213288a95c`; `sync-v0.35.0` got
+  branch-protected (PRs + required pre-commit) ~20 min after creation, so the
+  fix goes through [PR #884](https://github.com/neuralmagic/nm-vllm-ent/pull/884)
+  (`doug/v0.35.0-carry-fix`, head `a395083bcc` with the fork's minimal
+  `.github/` so checks run). verify ✅, dispatch-build ✅ (PR-head build run
+  `48080464610` in flight), pre-commit ❌ on **pre-existing upstream v0.35.0
+  lint debt** (`--all-files`, ~9 ruff/mypy errors in upstream code). Needs
+  admin-merge or a lint-fix follow-up. **Dispatch V2 after merge.**
 - Decisions recorded on RHAI-150293: Python 3.12 + CUDA 13.0 (Ergo-validated
   combo); torchaudio/torchvision held at 2.11.0/0.29.0 (cu130 index
   availability); Ergo backport tracked separately in RHAI-150300.
