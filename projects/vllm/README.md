@@ -18,6 +18,8 @@ the dashboard, and accelerator integrations.
 
 - `3.5.4-z-stream.md`: RHAIIS 3.5.4 z-stream release map, schedule, and
   discovery log
+- `sync-v0.35.0.md`: vLLM v0.35.0 upstream→midstream sync working map
+  (RHAI-150293)
 - `ci-performance-and-evaluation.md`: data flow, repository responsibilities,
   and current evaluation direction
 - `ci-speed-optimization.md`: time-to-signal research and planning snapshot
