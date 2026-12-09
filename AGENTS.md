@@ -107,6 +107,9 @@ For shared operations, use:
 - `skills/jira-board/SKILL.md`
 - `skills/github-runner-operations/SKILL.md`
 - `runbooks/infrastructure/amd-accelerator-cloud.md`
+- `runbooks/infrastructure/cluster-access.md` (unified entry point for every
+  cluster and SSH-only GPU host; `bin/cluster-env <name>` sets KUBECONFIG
+  and runs prereq checks)
 
 Do not load `archive/` wholesale. Search it only when historical evidence or a
 past implementation matters to the current task.

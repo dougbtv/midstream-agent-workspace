@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# bin/cluster-env — print the shell environment for a known cluster, with
+# prerequisite checks. Companion to runbooks/infrastructure/cluster-access.md.
+#
+# Usage:
+#   bin/cluster-env list                 # every cluster this script knows
+#   eval "$(bin/cluster-env pirate)"     # set KUBECONFIG (+ context) in your shell
+#   bin/cluster-env pirate               # prints export lines; checks warn on stderr
+#
+# stdout is exactly the lines to eval; warnings go to stderr. Checks degrade
+# to warnings — eval always works, you just see what's broken.
+
+set -u
+
+main_config="$HOME/.kube/config"
+
+emit() { printf '%s\n' "$*"; }
+warn() { printf 'cluster-env: %s\n' "$*" >&2; }
+
+# host expected_ip — /etc/hosts or DNS must resolve host to expected_ip
+check_hosts() {
+    local host="$1" want="$2" got
+    got="$(getent hosts "$host" 2>/dev/null | awk '{print $1}' | head -1)"
+    if [ -z "$got" ]; then
+        warn "'$host' does not resolve — add '$want $host' to /etc/hosts"
+    elif [ "$got" != "$want" ]; then
+        warn "'$host' resolves to $got, expected $want — hosts entry may be stale"
+    fi
+}
+
+check_file() {
+    [ -f "$1" ] || warn "kubeconfig missing: $1"
+}
+
+# host label — mere resolvability implies the VPN DNS path is up
+check_resolvable() {
+    getent hosts "$1" >/dev/null 2>&1 || warn "$2: '$1' not resolvable — is the RDU VPN up?"
+}
+
+config_kube() {  # emit export for a dedicated kubeconfig file
+    check_file "$1"
+    emit "export KUBECONFIG=\"$1\""
+}
+
+config_main() {  # emit export + context switch inside the merged main kubeconfig
+    local ctx="$1"
+    check_file "$main_config"
+    emit "export KUBECONFIG=\"$main_config\""
+    emit "kubectl config use-context '$ctx'"
+}
+
+case "${1:-}" in
+    ""|-h|--help|help)
+        sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+    list)
+        cat <<'EOF'
+pirate        ~/.kube/nm-alchemy-local/pirate.config   (RDU4 B200/A100)
+pirate2       ~/.kube/nm-alchemy-local/pirate2.config  (RDU4 validation stages)
+mi300x-ibm    ~/.kube/mi300x-ibm                       (IBM Cloud MI300X)
+modelsibm     main config, tarun-a100 context          (IBM A100 OpenShift)
+upstream-wdc  main config, upstream-wdc context        (IBM WDC, needs SOCKS5)
+konflux       main config, ai-tenant context           (stone-prod, needs VPN)
+os-mi300x     EOL Sept 2025 — refused
+gke-l4        gcloud-managed (prints the gcloud command)
+gke-tpu       gcloud-managed (prints the gcloud command)
+EOF
+        exit 0
+        ;;
+    pirate)
+        check_hosts api.openshift.nm.rdu4.corp.redhat.com 10.14.217.8
+        check_hosts oauth-openshift.apps.openshift.nm.rdu4.corp.redhat.com 10.14.217.8
+        config_kube "$HOME/.kube/nm-alchemy-local/pirate.config"
+        ;;
+    pirate2)
+        check_hosts api.pirate2.nm.rdu4.corp.redhat.com 10.14.217.202
+        check_hosts oauth-openshift.apps.pirate2.nm.rdu4.corp.redhat.com 10.14.217.203
+        config_kube "$HOME/.kube/nm-alchemy-local/pirate2.config"
+        ;;
+    mi300x-ibm)
+        check_resolvable api.sndgpuasw.cat.mvbp-cloud.com mi300x-ibm
+        config_kube "$HOME/.kube/mi300x-ibm"
+        ;;
+    modelsibm|tarun-a100)
+        check_resolvable api.modelsibm.ibmmodel.rh-ods.com modelsibm
+        config_main tarun-a100
+        ;;
+    upstream-wdc)
+        check_resolvable api.oc-nm-upstream-wdc.washington.nmopenshift.com upstream-wdc
+        ss -tln 2>/dev/null | grep -q ':18080 ' \
+            || warn "no SOCKS5 listener on 18080 — ssh -fND 18080 nm-upstream-wdc-bastion"
+        config_main upstream-wdc
+        ;;
+    konflux)
+        check_resolvable api.stone-prod-p02.hjvn.p1.openshiftapps.com konflux
+        config_main 'ai-tenant/api-stone-prod-p02-hjvn-p1-openshiftapps-com:6443/dosmith'
+        ;;
+    os-mi300x|amd-02)
+        warn "refused: AMD-02 Azure (os-mi300x) is EOL since Sept 2025."
+        warn "for the live MI300X cluster use: bin/cluster-env mi300x-ibm"
+        exit 1
+        ;;
+    gke-l4|gke-tpu)
+        case "$1" in
+            gke-l4)  warn "run: gcloud container clusters get-credentials \$(cd stratus/gcp/infra/it-cloud-gcp-nm-automation/k8s-accel-autoscaling && terraform output -raw kubernetes_cluster_name) --region \$(terraform output -raw region) --project it-cloud-gcp-nm-automation" ;;
+            gke-tpu) warn "run: gcloud container clusters get-credentials \$(cd stratus/gcp/infra/tpu-wonderland/k8s-tpu-autoscaling && terraform output -raw kubernetes_cluster_name) --region \$(terraform output -raw region) --project neuralmagic" ;;
+        esac
+        emit "# gke: use gcloud get-credentials (see warning above)"
+        ;;
+    *)
+        warn "unknown cluster: $1 — try 'bin/cluster-env list'"
+        exit 1
+        ;;
+esac

@@ -23,11 +23,17 @@ entries to `/etc/hosts` on **both** the machine running `oc` and the machine
 running the browser for SSO:
 
 ```text
-10.14.217.201 api.openshift.nm.rdu4.corp.redhat.com
-10.14.217.200 oauth-openshift.apps.openshift.nm.rdu4.corp.redhat.com
+10.14.217.8  api.openshift.nm.rdu4.corp.redhat.com
+10.14.217.8  oauth-openshift.apps.openshift.nm.rdu4.corp.redhat.com
 10.14.217.202 api.pirate2.nm.rdu4.corp.redhat.com
 10.14.217.203 oauth-openshift.apps.pirate2.nm.rdu4.corp.redhat.com
 ```
+
+> **2026-12-09 update:** the pirate API/OAuth mappings moved to
+> `10.14.217.8` (per nm-alchemy PR #218; corrected on this host 2026-12-03,
+> live-verified 2026-12-09). The earlier values were `10.14.217.201` /
+> `10.14.217.200` — the pirate2 entries are unchanged. nm-cicd
+> `docs/kubernetes-access-guide.md` still shows the old IPs as of this date.
 
 The browser only strictly needs the OAuth mapping for the selected cluster;
 keeping the four documented entries together makes switching clusters less
