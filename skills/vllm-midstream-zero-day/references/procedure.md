@@ -231,6 +231,20 @@ cat requirements/build.txt requirements/cuda.txt 2>/dev/null | grep -i "deep_gem
 # If upstream has a model-specific Docker image, use it as a reference
 # (DeepSeek V4 had vllm/vllm-openai:deepseekv4-cu130 — extract its deps)
 docker run --rm --entrypoint pip <upstream-image> list 2>/dev/null | grep -i "deep_gemm\|flashinfer"
+
+# FlashInfer coupling check (RHAI-148814 / Ergo lesson): a nightly merge
+# puts flashinfer-python AHEAD of any release line the nm-cicd vendored
+# cache pin is aligned to. The image's flashinfer-jit-cache comes from
+# nm-cicd's neuralmagic/requirements/cuda.txt, NOT from nm-vllm-ent —
+# a mismatch makes flashinfer discard the whole cache at runtime and
+# JIT-compile from source (needs nvcc + cublasLt.h/curand_kernel.h via
+# the image's CPATH fix, plus ~30 min first-use compile+autotune).
+grep -i flashinfer <nm-cicd-checkout>/neuralmagic/requirements/cuda.txt
+grep -E "^flashinfer-python" requirements/cuda.txt
+# Versions must match; if they cannot (pre-release), expect the runtime
+# JIT path and confirm the image carries the headers. After the build:
+podman run --rm --entrypoint /opt/vllm/bin/pip <image> list \
+  | grep -E "flashinfer-python |flashinfer-jit-cache "
 ```
 
 ### 3. Dev box availability

@@ -222,9 +222,11 @@ This research is useful at multiple stages: before merging (to pick the right br
 3. `flashinfer-python` and `flashinfer-cubin` come from `https://flashinfer.ai/whl/`; `flashinfer-jit-cache` comes from a CUDA-specific index such as `https://flashinfer.ai/whl/cu130`.
 4. An upstream merge can overwrite the downstream JIT-cache line or bump the shared version. Restoring the pin without also exposing the CUDA-specific index makes `uv` report that the requested JIT-cache version does not exist even when it is published there.
 
-### Where FlashInfer dependencies live
+### Where FlashInfer dependencies live (two pin sites — the Ergo incident)
 
-As of v0.28.0, FlashInfer dependencies live in **nm-vllm-ent** `requirements/cuda.txt`, not nm-cicd. `flashinfer-cubin` and `flashinfer-jit-cache` are distinct packages; do not replace one with the other. The former is upstream's generic cubin package, while the latter is our CUDA-specific JIT-cache carry.
+`flashinfer-python` and `flashinfer-cubin` are pinned in **nm-vllm-ent** `requirements/cuda.txt`. `flashinfer-python` flows into the built wheel's dependency metadata, and that is what the image payload resolves. `flashinfer-cubin` and `flashinfer-jit-cache` are **excluded from wheel metadata** (nm-vllm-ent commit `a119e8c1`: not on PyPI, and wheel deps on them break any install without the flashinfer.ai extra index), so the image's installed `flashinfer-jit-cache` version comes from **nm-cicd's vendored `neuralmagic/requirements/cuda.txt`** — the file the image payload installs `-r` (`prepare-payload-nm-vllm-ent` -> `prepare.sh prepare_cuda`). That vendored file pins the cache independently of nm-vllm-ent (historically `==<release-line version>`, now GitHub-release URL pins "aligned with" the current release line).
+
+**Coupling rule: the vendored nm-cicd cache pin MUST equal the wheel's `flashinfer-python` version.** Nothing enforces it. A mismatched pair installs cleanly, then at runtime flashinfer discards the ENTIRE cache (startup logs: "Ignoring incompatible flashinfer-jit-cache package (kernels will be JIT-compiled instead)") and compiles every needed module from source — which requires nvcc plus `cublasLt.h`/`curand_kernel.h` (the venv `nvidia/cu13` headers exposed via `CPATH` in Dockerfile.ubi) and costs ~30 minutes of first-use JIT + autotuning on 8x B200. Proven on the Ergo 0-day (RHAI-148814): flashinfer-python 0.7.6.post1 + flashinfer-jit-cache 0.7.3+cu130 shipped in the tagged early-access image. Full receipts: `notes/flashinfer-pin-coupling.md`.
 
 ### After every upstream merge, before dispatching a build
 
@@ -248,6 +250,17 @@ curl -fsSL https://flashinfer.ai/whl/cu130/flashinfer-jit-cache/ \
 uv pip install --dry-run --system --no-cache \
   --index-url https://flashinfer.ai/whl/cu130 \
   'flashinfer-jit-cache==<version>'
+
+# 6. Coupling check (Ergo lesson, RHAI-148814): the nm-cicd vendored cache
+#    pin must equal the wheel's flashinfer-python version. The image's
+#    flashinfer-jit-cache comes from nm-cicd, NOT from this repo.
+grep -i flashinfer <nm-cicd-checkout>/neuralmagic/requirements/cuda.txt
+grep -E "^flashinfer-python" requirements/cuda.txt
+# Versions must match. After an image build, verify the installed pair:
+podman run --rm --entrypoint /opt/vllm/bin/pip <image> list \
+  | grep -E "flashinfer-python |flashinfer-jit-cache "
+# A mismatch is silent at build time and fatal at serve time (runtime JIT,
+# missing headers, ~30 min first-use compile). See the coupling note.
 git add requirements/cuda.txt
 git commit -m "Align FlashInfer JIT cache with upstream"
 ```
